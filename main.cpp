@@ -1,23 +1,20 @@
 // NoDeathCam - plugin AML untuk GTA SA Android
 // Hook CCam::ProcessPedsDeadBaby() (kamera saat player mati).
-// STATUS: belum diuji. Kalau kamera jadi aneh/freeze setelah mati,
-// lihat catatan di bawah.
 
 #include <mod/amlmod.h>
 #include <mod/logger.h>
+#include <mod/config.h>
 
 MYMODCFG(net.user.nodeathcam, No Death Cam, 1.0, Kamu)
 
 static void* hGTASA = nullptr;
 
-// CCam::ProcessPedsDeadBaby()  ->  mangled name:
 static const char* SYM_DEADBABY = "_ZN4CCam19ProcessPedsDeadBabyEv";
 
 DECL_HOOKv(CCam_ProcessPedsDeadBaby, void* self)
 {
-    // Versi 1: lewati total, tidak menjalankan deathcam.
-    // Kalau kamera freeze saat mati, ganti dengan memanggil mode
-    // kamera normal (mis. CCam::Process_FollowPed_SA) di sini.
+    // Lewati deathcam. Kalau kamera aneh setelah mati,
+    // ganti dengan memanggil kamera normal di sini.
     (void)self;
     return;
 }
@@ -33,7 +30,7 @@ extern "C" void OnModLoad()
         return;
     }
 
-    void* addr = aml->GetSym(hGTASA, SYM_DEADBABY);
+    uintptr_t addr = aml->GetSym(hGTASA, SYM_DEADBABY);
     if (!addr)
     {
         logger->Error("Simbol %s tidak ketemu", SYM_DEADBABY);
